@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pienone — Supporto</title><link rel="stylesheet" href="stile.css"></head>
+<body><main>
+<h1>Pienone</h1>
+<p class="data">Prezzi del carburante vicino a te</p>
+
+<section class="scheda" id="contatto" aria-labelledby="titolo-contatto">
+<h2 id="titolo-contatto">Scrivici</h2>
+<p>Hai un problema o un'idea? Scrivi qui: il messaggio arriva a noi e rispondiamo di solito entro due giorni.</p>
+<form id="modulo" novalidate hidden>
+<label for="messaggio">Il tuo messaggio</label>
+<textarea id="messaggio" name="messaggio" rows="6" maxlength="2000" required aria-describedby="aiuto-messaggio esito"></textarea>
+<p class="aiuto" id="aiuto-messaggio">Da 10 a 2000 caratteri.</p>
+<label for="risposta_a">Come ti rispondiamo <span class="facoltativo">(facoltativo)</span></label>
+<input id="risposta_a" name="risposta_a" type="text" maxlength="120" autocomplete="email" aria-describedby="aiuto-risposta">
+<p class="aiuto" id="aiuto-risposta">Scrivi un indirizzo di posta o un numero solo se vuoi una risposta: lo usiamo soltanto per risponderti e lo cancelliamo se ce lo chiedi. Senza, il messaggio ci arriva lo stesso.</p>
+<div class="trappola" aria-hidden="true"><label>Lascia vuoto<input type="text" name="sito" tabindex="-1" autocomplete="off"></label></div>
+<button type="submit">Invia</button>
+<p id="esito" role="status" aria-live="polite"></p>
+</form>
+<noscript><p>Per mandare il messaggio da questa pagina serve JavaScript: attivalo nel browser e ricarica la pagina.</p></noscript>
+<p class="aiuto">Cosa conserviamo del messaggio: leggi la <a href="privacy.html#modulo-contatto">privacy</a>.</p>
+</section>
+<script>
+(function () {
+  var f = document.getElementById('modulo');
+  if (!f) { return; }
+  f.hidden = false;
+  var esito = document.getElementById('esito'), bottone = f.querySelector('button');
+  function mostra(testo, errore) { esito.textContent = testo; esito.className = errore ? 'errore' : ''; }
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var m = f.elements.messaggio.value.trim();
+    if (m.length < 10) { mostra('Scrivi almeno 10 caratteri.', true); f.elements.messaggio.focus(); return; }
+    if (m.length > 2000) { mostra('Il messaggio è troppo lungo: al massimo 2000 caratteri.', true); f.elements.messaggio.focus(); return; }
+    bottone.disabled = true; mostra('Invio in corso…');
+    fetch('https://api.matteoopc.com/v1/contatto', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messaggio: m, risposta_a: f.elements.risposta_a.value.trim(), sito: f.elements.sito.value, versione: 'sito' })
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; });
+    }).then(function (x) {
+      if (x.ok) { f.reset(); mostra('Grazie, abbiamo ricevuto il messaggio.'); }
+      else { mostra(x.d.detail || 'Non sono riuscito a mandare il messaggio: riprova fra poco.', true); }
+    }).catch(function () {
+      mostra('Non riesco a collegarmi: controlla la rete e riprova.', true);
+    }).then(function () { bottone.disabled = false; });
+  });
+})();
+</script>
+
+<h2>Domande frequenti</h2>
+<h3>Quanto sono aggiornati i prezzi?</h3>
+<p>In Italia sono i prezzi che i gestori comunicano al Ministero delle Imprese e del Made in Italy, pubblicati ogni mattina; in Francia quelli dei dati aperti del Ministero dell'economia (data.gouv.fr), aggiornati più volte al giorno. Accanto a ogni prezzo trovi quando è stato comunicato: se è vecchio di più di sette giorni lo mostriamo in grigio, perché potrebbe essere cambiato.</p>
+<h3>Un prezzo è sbagliato. Cosa faccio?</h3>
+<p>Apri la scheda del distributore e tocca «Segnala un problema»: prezzo sbagliato, carburante esaurito, distributore chiuso, marca o orario cambiati. Ci aiuti a tenere i dati giusti per tutti.</p>
+<h3>Cosa vuol dire «conviene davvero»?</h3>
+<p>È l'ordinamento che conta anche il viaggio: un pieno da 40 litri più il carburante per andare e tornare dal distributore. A volte quello un po' più caro ma sotto casa conviene di più.</p>
+<h3>Devo registrarmi?</h3>
+<p>No. L'account (con Apple o con Google) è facoltativo: senza, le tue scelte restano sul telefono; con l'account le ritrovi anche sugli altri tuoi dispositivi, e puoi cancellarlo quando vuoi da «Account» → «Cancella account». Dettagli nella <a href="privacy.html">privacy</a>.</p>
+<h3>Perché serve la posizione?</h3>
+<p>Per trovare i distributori vicini, mentre usi l'app (e per i widget e Siri). Alcune funzioni facoltative, spente all'inizio, la usano anche con l'app chiusa solo se le accendi tu. Puoi anche cercare una città a mano. Dettagli nella <a href="privacy.html">privacy</a>.</p>
+
+<h2 id="crediti">Crediti</h2>
+<p>Prezzi e distributori: dati aperti del Ministero delle Imprese e del Made in Italy e, per la Francia, dei Ministères économiques et financiers (data.gouv.fr, Licence Ouverte 2.0), rielaborati da Pienone e non ufficiali. Per la Spagna: Ministerio para la Transición Ecológica y el Reto Demográfico (servizio «Precios de carburantes en las gasolineras españolas»), con la data dell'ultimo aggiornamento mostrata nell'app. Colonnine di ricarica: Italia (Piattaforma Unica Nazionale, PUN) e Open Charge Map; Francia: Base nationale des Infrastructures de Recharge pour Véhicules Électriques (transport.data.gouv.fr, Licence Ouverte 2.0); Paesi Bassi: NDW – Nationaal Dataportaal Wegverkeer (CC0 1.0). Svizzera (colonnine di ricarica): Bundesamt für Energie BFE / ich-tanke-strom.ch, dataset «Ladestationen für Elektroautos» (opendata.swiss); prezzi in CHF al kWh senza abbonamento né tessera, indicativi, come pubblicati dai gestori. I marchi e i loghi dei distributori appartengono ai rispettivi proprietari e sono mostrati solo per riconoscere l'impianto. Logo Costantin: Cosbormeca, CC BY-SA 4.0, via Wikimedia Commons.</p>
+<p>Qualità dell'aria: Contains modified Copernicus Atmosphere Monitoring Service information 2026 (dati CAMS Europa, rielaborati da Pienone). Neither the European Commission nor ECMWF is responsible for any use that may be made of the information it contains (né la Commissione europea né ECMWF sono responsabili dell'uso che si fa delle informazioni qui contenute).</p>
+
+<footer>Pienone · <a href="privacy.html">Privacy</a> · <a href="impressum.html">Impressum</a> · I marchi dei distributori appartengono ai rispettivi proprietari.</footer>
+</main></body></html>
